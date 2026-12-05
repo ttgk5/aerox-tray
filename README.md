@@ -4,7 +4,7 @@ SteelSeries Aerox 3 Wireless 用の軽量な Windows 常駐ツールです。2.4
 
 ## 起動
 
-`build/AeroxTray.exe` を起動します。タスクトレイのアイコンから画面を開いたり終了したりできます。Windows の通知領域に隠れている場合は「^」から表示してください。Windows 起動時の自動起動は画面から選べます。管理者権限や SteelSeries GG は不要です。
+[ビルド済みの AeroxTray.exe](dist/AeroxTray.exe) をダウンロードして起動します。Windows の .NET Framework 4.x が必要です。タスクトレイのアイコンから画面を開いたり終了したりできます。Windows の通知領域に隠れている場合は「^」から表示してください。Windows 起動時の自動起動は画面から選べます。管理者権限や SteelSeries GG は不要です。
 
 ## 使い方
 
@@ -17,7 +17,7 @@ SteelSeries Aerox 3 Wireless 用の軽量な Windows 常駐ツールです。2.4
 
 ## ビルド
 
-Windows の .NET Framework 4.x 付属 C# コンパイラを使用します。PowerShell で `./build.ps1` を実行してください。追加のパッケージは不要です。
+Windows の .NET Framework 4.x 付属 C# コンパイラを使用します。PowerShell で `./build.ps1` を実行すると `build/AeroxTray.exe` を生成します。配布用ファイルを更新するには `./build.ps1 -OutputPath dist/AeroxTray.exe` を実行してください。追加のパッケージは不要です。
 
 ## 技術情報
 
