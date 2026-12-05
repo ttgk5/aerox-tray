@@ -3,7 +3,8 @@ using System.Collections.Generic;
 
 namespace SteelSeriesCompatibleTool
 {
-    // TrueMove Air sensor code table from rivalcfg (WTFPL), flozz/rivalcfg.
+    // TrueMove Air DPI table adapted from rivalcfg, originally licensed under WTFPL-2.0:
+    // https://github.com/flozz/rivalcfg/blob/189ff05f4022d58b9bac5cf388ad4a4b4892fc7f/rivalcfg/devices/dpi/truemove_air.py
     internal static class AeroxProtocol
     {
         private static readonly byte[] DpiCodes = {

@@ -36,6 +36,10 @@ From PowerShell in the repository root:
 
 The build produces `build/AeroxTray.exe`. `build.ps1 -OutputPath <path>` selects another output path. The scripts use the C# compiler included with .NET Framework; no package restore is required. Tests exercise protocol encoding and mocked transport behavior and do not communicate with a real mouse.
 
-## License and references
+## License
 
-The project is offered under [Apache License 2.0](LICENSE), subject to the third-party material identified in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The TrueMove Air DPI mapping was copied from rivalcfg under WTFPL 2.0; alloyctl's GPL-2.0-only protocol documentation was consulted as a specification reference. The notices distinguish copied data from protocol references.
+The project is licensed under the [Apache License 2.0](LICENSE).
+
+## Acknowledgements
+
+Thanks to [alloyctl](https://alloy.szymon-wilczek.me/protocol/steelseries-aerox3-wireless.html) for its Aerox 3 Wireless protocol documentation, which was consulted as a specification reference.

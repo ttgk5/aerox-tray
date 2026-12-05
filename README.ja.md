@@ -36,6 +36,10 @@ Aerox Tray は SteelSeries Aerox 3 Wireless 向けの非公式 Windows ユーテ
 
 `build/AeroxTray.exe` が生成されます。`build.ps1 -OutputPath <path>` で出力先を変更できます。.NET Framework 付属の C# コンパイラを使うため、パッケージの復元は不要です。テストは通信データの変換と模擬通信を確認し、実機には通信しません。
 
-## ライセンスと出典
+## ライセンス
 
-本プロジェクトは、[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) に記載した第三者著作物を除き、[Apache License 2.0](LICENSE) で提供します。TrueMove Air の DPI 対応表は rivalcfg の WTFPL 2.0 のデータを複製しています。alloyctl の GPL-2.0-only の通信資料は仕様資料として参照しています。複製データと仕様参照は通知ファイルに区別して記載しています。
+本プロジェクトは [Apache License 2.0](LICENSE) で提供します。
+
+## 謝辞
+
+Aerox 3 Wireless の通信仕様資料を公開している [alloyctl](https://alloy.szymon-wilczek.me/protocol/steelseries-aerox3-wireless.html) に感謝します。

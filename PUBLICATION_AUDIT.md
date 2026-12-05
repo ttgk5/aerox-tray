@@ -10,7 +10,7 @@ Before the preparation changes, the local and advertised remote repository refs 
 
 ## Third-party material
 
-The TrueMove Air DPI table was copied from rivalcfg under WTFPL-2.0. The protocol documentation and driver in GPL-2.0-only alloyctl were consulted as references. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the distinction and license text. A source comparison did not find verbatim alloyctl implementation code, but similarity of protocol behavior and constants is expected, and the review cannot establish a legal conclusion about all possible derivative works.
+The TrueMove Air DPI table was copied from rivalcfg, whose original table is licensed under WTFPL-2.0; its source and original license are identified in a code comment. The project is distributed under Apache-2.0. The protocol documentation and driver in GPL-2.0-only alloyctl were consulted as references. A source comparison did not find verbatim alloyctl implementation code, but similarity of protocol behavior and constants is expected, and the review cannot establish a legal conclusion about all possible derivative works.
 
 ## HID and validation
 
@@ -18,4 +18,4 @@ The supported collection is restricted to the specified vendor/product IDs, usag
 
 The 1038:1838 receiver was observed reporting battery and acknowledging a DPI setting and save command on one Windows PC. The receiver's `FFC0:0001` usage and report lengths were checked again during preparation. Button mapping, lighting writes, charging-state decoding, persistence across power cycles, and the 1038:1878 receiver were not verified on hardware. Acknowledgements do not prove the requested final or persisted state. Automated tests use fake transports and do not cover physical HID behavior.
 
-The Windows workflows are prepared for CI and version-tag releases. Publishing a matching `v*` tag will run the release workflow and may create a GitHub Release; review the workflow and choose the tag only when a release is intended. The generated ZIP includes the executable, license, third-party notices and both READMEs, with a SHA-256 checksum. Checksums detect corruption but do not authenticate an unsigned release.
+The Windows workflows are prepared for CI and version-tag releases. Publishing a matching `v*` tag will run the release workflow and may create a GitHub Release; review the workflow and choose the tag only when a release is intended. The generated ZIP includes the executable, Apache-2.0 license and both READMEs, with a SHA-256 checksum. Checksums detect corruption but do not authenticate an unsigned release.

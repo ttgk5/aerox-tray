@@ -32,7 +32,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force package, artifacts | Out-Null
-          Copy-Item build/AeroxTray.exe, LICENSE, THIRD_PARTY_NOTICES.md, README.md, README.ja.md -Destination package/
+          Copy-Item build/AeroxTray.exe, LICENSE, README.md, README.ja.md -Destination package/
           Compress-Archive -Path 'package/*' -DestinationPath artifacts/AeroxTray-windows.zip
           $hash = (Get-FileHash artifacts/AeroxTray-windows.zip -Algorithm SHA256).Hash.ToLowerInvariant()
           [IO.File]::WriteAllText((Join-Path (Get-Location) 'artifacts/SHA256SUMS.txt'), "$hash  AeroxTray-windows.zip`n", [Text.Encoding]::ASCII)
