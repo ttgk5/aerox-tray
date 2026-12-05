@@ -25,6 +25,13 @@ public sealed class HidTransport : IDisposable, IAeroxTransport
     public const ushort ConfigurationUsagePage = 0xFFC0;
     public const int OutputPayloadLength = 64;
 
+    internal static bool IsSupportedCollection(ushort vendorId, ushort productId, ushort usagePage, ushort usage, ushort inputLength, ushort outputLength)
+    {
+        return vendorId == VendorId && (productId == WirelessProductId || productId == WirelessDragonLoreProductId)
+            && usagePage == ConfigurationUsagePage && usage == 0x0001
+            && inputLength == 65 && outputLength == 65;
+    }
+
     private IntPtr _handle;
     private readonly object _sync = new object();
     private readonly HidDeviceInfo _deviceInfo;
@@ -86,7 +93,8 @@ public sealed class HidTransport : IDisposable, IAeroxTransport
                         try
                         {
                             HidpCaps caps;
-                            if (HidP_GetCaps(preparsed, out caps) != HIDP_STATUS_SUCCESS || caps.UsagePage != ConfigurationUsagePage) continue;
+                            if (HidP_GetCaps(preparsed, out caps) != HIDP_STATUS_SUCCESS ||
+                                !IsSupportedCollection(attrs.VendorId, attrs.ProductId, caps.UsagePage, caps.Usage, caps.InputReportByteLength, caps.OutputReportByteLength)) continue;
                             found.Add(new HidDeviceInfo(path, attrs.VendorId, attrs.ProductId, caps.UsagePage,
                                 caps.Usage, caps.InputReportByteLength, caps.OutputReportByteLength, caps.FeatureReportByteLength));
                         }
@@ -116,6 +124,9 @@ public sealed class HidTransport : IDisposable, IAeroxTransport
         if (handle == INVALID_HANDLE_VALUE) throw new Win32Exception(Marshal.GetLastWin32Error());
         try
         {
+            HidAttributes attrs = new HidAttributes();
+            attrs.Size = Marshal.SizeOf(typeof(HidAttributes));
+            if (!HidD_GetAttributes(handle, ref attrs)) throw new Win32Exception(Marshal.GetLastWin32Error());
             IntPtr pp;
             if (!HidD_GetPreparsedData(handle, out pp)) throw new Win32Exception(Marshal.GetLastWin32Error());
             HidpCaps caps;
@@ -124,6 +135,9 @@ public sealed class HidTransport : IDisposable, IAeroxTransport
                 if (HidP_GetCaps(pp, out caps) != HIDP_STATUS_SUCCESS) throw new IOException("Could not read HID report capabilities.");
             }
             finally { HidD_FreePreparsedData(pp); }
+            if (attrs.VendorId != device.VendorId || attrs.ProductId != device.ProductId ||
+                !IsSupportedCollection(attrs.VendorId, attrs.ProductId, caps.UsagePage, caps.Usage, caps.InputReportByteLength, caps.OutputReportByteLength))
+                throw new IOException("The HID collection no longer matches a supported Aerox 3 Wireless receiver.");
             return new HidTransport(handle, device, caps);
         }
         catch { CloseHandle(handle); throw; }

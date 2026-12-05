@@ -37,11 +37,14 @@ namespace SteelSeriesCompatibleTool
                 {
                     lock (gate)
                     {
-                        if (HidTransport.FindDevices().Count == 0) next = NewState(false, null, null, "2.4 GHz レシーバーが見つかりません");
+                        IList<HidTransport.HidDeviceInfo> devices = HidTransport.FindDevices();
+                        HidTransport.HidDeviceInfo selected;
+                        if (!TrySelectDevice(devices, out selected))
+                            next = NewState(false, null, null, devices.Count == 0 ? "2.4 GHz レシーバーが見つかりません" : "対応レシーバーが複数あります。1台だけ接続してください");
                         else
                         {
                             int pct; bool charging;
-                            using (HidTransport hid = HidTransport.OpenFirst())
+                            using (HidTransport hid = HidTransport.Open(selected))
                             {
                                 byte[] reply = Exchange(hid, new byte[] { 0xd2 }, 2, 300);
                                 if (AeroxProtocol.TryBattery(reply, out pct, out charging)) next = NewState(true, pct, charging, "2.4 GHz");
@@ -55,6 +58,11 @@ namespace SteelSeriesCompatibleTool
                 Interlocked.Exchange(ref refreshing, 0);
                 EventHandler handler = StateChanged; if (handler != null) handler(this, EventArgs.Empty);
             });
+        }
+        internal static bool TrySelectDevice(IList<HidTransport.HidDeviceInfo> devices, out HidTransport.HidDeviceInfo selected)
+        {
+            selected = devices != null && devices.Count == 1 ? devices[0] : null;
+            return selected != null;
         }
         // Reads until the expected opcode appears; idle and unrelated reports are ignored.
         internal static byte[] Exchange(IAeroxTransport hid, byte[] command, int attempts, int timeoutMs)
@@ -86,8 +94,9 @@ namespace SteelSeriesCompatibleTool
                 lock (gate)
                 {
                     IList<HidTransport.HidDeviceInfo> devices = HidTransport.FindDevices();
-                    if (devices.Count == 0) { error = "2.4 GHz レシーバーが見つかりません。"; return false; }
-                    HidTransport.HidDeviceInfo device = devices[0];
+                    HidTransport.HidDeviceInfo device;
+                    if (!TrySelectDevice(devices, out device))
+                    { error = devices.Count == 0 ? "2.4 GHz レシーバーが見つかりません。" : "対応レシーバーが複数あります。1台だけ接続してから再試行してください。"; return false; }
                     return WriteSettingsCore(delegate { return HidTransport.Open(device); }, commands, out error);
                 }
             }

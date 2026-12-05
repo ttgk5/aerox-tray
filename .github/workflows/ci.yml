@@ -1,0 +1,27 @@
+name: Windows build and test
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Run protocol tests
+        shell: pwsh
+        run: ./test.ps1
+      - name: Build
+        shell: pwsh
+        run: ./build.ps1
+      - name: Upload build artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: AeroxTray-windows-build
+          path: build/AeroxTray.exe
+          if-no-files-found: error

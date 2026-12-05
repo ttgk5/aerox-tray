@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Validate version tag
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -cnotmatch '^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$') {
+            throw 'Expected a version tag such as v1.2.3.'
+          }
+      - name: Run protocol tests
+        shell: pwsh
+        run: ./test.ps1
+      - name: Build
+        shell: pwsh
+        run: ./build.ps1
+      - name: Package and checksum
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package, artifacts | Out-Null
+          Copy-Item build/AeroxTray.exe, LICENSE, THIRD_PARTY_NOTICES.md, README.md, README.ja.md -Destination package/
+          Compress-Archive -Path 'package/*' -DestinationPath artifacts/AeroxTray-windows.zip
+          $hash = (Get-FileHash artifacts/AeroxTray-windows.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText((Join-Path (Get-Location) 'artifacts/SHA256SUMS.txt'), "$hash  AeroxTray-windows.zip`n", [Text.Encoding]::ASCII)
+      - name: Create release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $releaseArgs = @('release', 'create', $env:GITHUB_REF_NAME, 'artifacts/AeroxTray-windows.zip', 'artifacts/SHA256SUMS.txt', '--verify-tag', '--generate-notes')
+          if ($env:GITHUB_REF_NAME -match '^v\d+\.\d+\.\d+-') { $releaseArgs += '--prerelease' }
+          gh @releaseArgs
+          if ($LASTEXITCODE -ne 0) { throw 'Release creation failed.' }

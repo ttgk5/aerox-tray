@@ -1,24 +1,41 @@
 # Aerox Tray
 
-SteelSeries Aerox 3 Wireless 用の軽量な Windows 常駐ツールです。2.4 GHz USB レシーバー（1038:1838、または Dragon Lore 版 1038:1878）で動作します。Bluetooth と USB 有線接続には対応していません。
+[日本語](README.ja.md)
 
-## 起動
+Aerox Tray is an unofficial Windows utility for the SteelSeries Aerox 3 Wireless. It is not affiliated with, endorsed by, or sponsored by SteelSeries. It uses Windows HID APIs and does not require SteelSeries GG to run.
 
-[ビルド済みの AeroxTray.exe](dist/AeroxTray.exe) をダウンロードして起動します。Windows の .NET Framework 4.x が必要です。タスクトレイのアイコンから画面を開いたり終了したりできます。Windows の通知領域に隠れている場合は「^」から表示してください。Windows 起動時の自動起動は画面から選べます。管理者権限や SteelSeries GG は不要です。
+## Compatibility and requirements
 
-## 使い方
+- Aerox 3 Wireless 2.4 GHz USB receiver: VID `1038`, PID `1838`. Battery reporting and DPI-setting command acknowledgements have been observed on one receiver; settings cannot be independently read back to verify their final value.
+- Aerox 3 Wireless CS2 Dragon Lore 2.4 GHz receiver: VID `1038`, PID `1878`. Identified as compatible by the protocol references, but **not tested with this application**.
+- Bluetooth and wired USB are not supported. Only one supported receiver may be connected when using the app; if multiple receivers are detected, writes are disabled.
+- Windows and .NET Framework 4.5 or later. The app uses Windows Forms and built-in Windows HID APIs; it has no additional package dependencies. Testing so far has been on one Windows PC with .NET Framework 4.8.
 
-- 電池は約 5% 刻みです。マウスがスリープ・圏外・電源オフのときは取得できません。動かしてから再度お試しください。
-- DPI は 100〜18000、100 刻みです。適用すると既存の DPI プリセット全体が指定した 1 段階に置き換わります。
-- ボタン設定は全ボタンをまとめてマウス本体に書き込みます。今の設定を読み戻す手段がないため、表示される初期値は現在の設定ではありません。適用する前にすべて確認してください。
-- ライティングは ON でレインボー、OFF で消灯します。現在の状態は読み取れず、以前の色・明るさ・スマート照明・減光タイマーの設定は置き換わります。起動時の発光モードも変更しますが、明るさなど一部の設定はスリープ後にリセットされる場合があります。
-- DPI とボタン設定は適用時に本体に保存されるため、アプリを閉じても維持されます。書き込みに失敗したときはスリープから起こして再試行してください。
-- SteelSeries GG の Engine が同時に動作していると、設定の通信が競合する場合があります。応答を確認できないときは GG を終了し、マウスを動かしてから再試行してください。応答がない場合でも、設定が反映・保存されていることがあります。
+## Features and limitations
 
-## ビルド
+- Notification-area battery icon and tooltip, in approximately 5% increments. A sleeping, out-of-range, or disconnected mouse may not report a value. Charging-state decoding has not been independently verified on hardware.
+- Set one DPI value from 100 to 18,000 in increments of 100. **Applying it replaces all existing DPI presets with a single preset.**
+- Assign mouse actions and individual keyboard keys to buttons and scrolling. **Applying a mapping replaces all eight assignments**, including entries left at the displayed defaults. At least one left-click assignment is required.
+- Switch lighting off or to a rainbow effect. This replaces existing startup effect, brightness, smart-lighting and dim-timer settings. Some lighting settings may reset on sleep. Lighting changes have not been verified on hardware.
+- Optionally start with Windows. Closing the window leaves the app in the notification area; use its menu to exit.
 
-Windows の .NET Framework 4.x 付属 C# コンパイラを使用します。PowerShell で `./build.ps1` を実行すると `build/AeroxTray.exe` を生成します。配布用ファイルを更新するには `./build.ps1 -OutputPath dist/AeroxTray.exe` を実行してください。追加のパッケージは不要です。
+The app cannot read back the current DPI, button assignments, or lighting settings. Values displayed as defaults are an editable draft, not the device's existing configuration. The app sends a save command after changes, but an acknowledgement alone does not independently verify the final settings or their persistence across power cycles. Button remapping, lighting writes, persistence after restart, and the Dragon Lore receiver remain unverified on hardware. A timeout or error can mean that a setting was partially applied or saved. The receiver being present does not guarantee that the mouse is awake or in range. SteelSeries GG may also send conflicting settings while running.
 
-## 技術情報
+## Download and run
 
-通信方式は [alloyctl の Aerox 3 Wireless 解析](https://alloy.szymon-wilczek.me/protocol/steelseries-aerox3-wireless.html) と [rivalcfg](https://github.com/flozz/rivalcfg) を参照しています。DPI コード表は rivalcfg（WTFPL）の TrueMove Air 表を使用しています。本ツールは SteelSeries の公式製品ではありません。
+When a release is available, download `AeroxTray-windows.zip` and its `SHA256SUMS.txt` from [GitHub Releases](../../releases). No release has been created as part of the repository preparation. Extract the archive and run `AeroxTray.exe`. Check `SHA256SUMS.txt` against the archive before running it. The application and releases are not signed.
+
+## Build and test
+
+From PowerShell in the repository root:
+
+```powershell
+.\build.ps1
+.\test.ps1
+```
+
+The build produces `build/AeroxTray.exe`. `build.ps1 -OutputPath <path>` selects another output path. The scripts use the C# compiler included with .NET Framework; no package restore is required. Tests exercise protocol encoding and mocked transport behavior and do not communicate with a real mouse.
+
+## License and references
+
+The project is offered under [Apache License 2.0](LICENSE), subject to the third-party material identified in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The TrueMove Air DPI mapping was copied from rivalcfg under WTFPL 2.0; alloyctl's GPL-2.0-only protocol documentation was consulted as a specification reference. The notices distinguish copied data from protocol references.

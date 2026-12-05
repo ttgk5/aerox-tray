@@ -173,7 +173,7 @@ namespace SteelSeriesCompatibleTool
             _snapshot = s;
 
             string name = String.IsNullOrWhiteSpace(s.DeviceName) ? "Aerox 3 Wireless" : s.DeviceName;
-            _status.Text = (s.IsConnected ? "接続中: " : "未接続: ") + name + (String.IsNullOrWhiteSpace(s.StatusMessage) ? "" : " — " + s.StatusMessage);
+            _status.Text = (s.IsConnected ? "レシーバー検出: " : "利用不可: ") + name + (String.IsNullOrWhiteSpace(s.StatusMessage) ? "" : " — " + s.StatusMessage);
             _battery.Text = !s.CanReadBattery ? "バッテリー: 未対応" : (s.BatteryPercent.HasValue ? "バッテリー: " + s.BatteryPercent.Value + "%" + (s.IsCharging == true ? " (充電中)" : "") : "バッテリー: 取得できません");
             _dpiReadout.Text = !s.CanReadDpi ? "現在の DPI: 読み取り不可" : (s.CurrentDpi.HasValue ? "現在の DPI: " + s.CurrentDpi.Value : "現在の DPI: 取得できません");
             if (s.CurrentDpi.HasValue) _dpiValue.Text = s.CurrentDpi.Value.ToString(CultureInfo.InvariantCulture);
@@ -209,7 +209,7 @@ namespace SteelSeriesCompatibleTool
         private void UpdateTray(DeviceSnapshot s, string name)
         {
             string battery = !s.CanReadBattery ? "電池情報は未対応" : (s.BatteryPercent.HasValue ? s.BatteryPercent.Value + "%" : "電池情報を取得できません");
-            _tray.Text = (s.IsConnected ? "接続中" : "未接続") + " - " + battery;
+            _tray.Text = (s.IsConnected ? "レシーバー検出" : "利用不可") + " - " + battery;
             // NotifyIcon tooltip length is limited on older Windows versions.
             if (_tray.Text.Length > 63) _tray.Text = _tray.Text.Substring(0, 63);
             Icon updated = CreateBatteryIcon(s.CanReadBattery ? s.BatteryPercent : null);
